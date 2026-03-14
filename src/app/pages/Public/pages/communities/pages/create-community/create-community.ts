@@ -25,6 +25,30 @@ export class CreateCommunityComponent implements OnInit {
   typesList = COMMUNITY_TYPES_LIST;
   isSubmitting = false;
   errorSummary: string | null = null;
+  divisionTags: string[] = [
+    'Community',
+    'Culture',
+    'Education',
+    'Health',
+    'Housing',
+    'Lifestyle',
+    'Legal',
+    'News',
+    'Professions',
+    'Social',
+    'Transportation',
+    'TV',
+    'Events'
+  ];
+  selectedDivisionTag = 'Culture';
+  communityCategories: string[] = [
+    'Geographic Communities',
+    'Government & Civic Communities',
+    'Public & Social Service Communities',
+    'Economic & Professional Communities',
+    'Social & Relationship Communities'
+  ];
+  selectedCommunityCategory = this.communityCategories[0];
 
   // Files
   avatarFile: File | null = null;
@@ -46,7 +70,9 @@ export class CreateCommunityComponent implements OnInit {
     description: ['', [Validators.required, Validators.maxLength(500)]],
     type: [1, Validators.required],
     locationId: [null], // Stores the ID
-    isPrivate: [false] // ✅ New Field: Default is Public (false)
+    isPrivate: [false], // ✅ New Field: Default is Public (false)
+    divisionTag: [this.selectedDivisionTag],
+    communityCategory: [this.selectedCommunityCategory]
   });
 
   get inviteLink(): string {
@@ -108,6 +134,24 @@ export class CreateCommunityComponent implements OnInit {
     }
   }
 
+  onDivisionTagSelect(tag: string) {
+    this.selectedDivisionTag = tag;
+    this.form.get('divisionTag')?.setValue(tag);
+  }
+
+  onCommunityCategorySelect(category: string) {
+    this.selectedCommunityCategory = category;
+    this.form.get('communityCategory')?.setValue(category);
+  }
+
+  onTypeSelect(typeId: number) {
+    this.form.get('type')?.setValue(typeId);
+  }
+
+  getDivisionTagClass(tag: string): string {
+    return `tag-${tag.toLowerCase().replace(/\s+/g, '-')}`;
+  }
+
   // File Handlers
   onAvatarSelect(event: any) {
     const file = event.target.files[0];
@@ -141,13 +185,8 @@ export class CreateCommunityComponent implements OnInit {
   }
 
   submit() {
-    console.log('Submit attempt triggered');
-    console.log('Form valid:', this.form.valid);
-    console.log('Form values:', this.form.value);
-
     if (this.form.invalid) {
       this.errorSummary = 'Please fix the errors highlighted above.';
-      console.warn('Form is invalid. Errors:', this.getFormErrors());
       this.form.markAllAsTouched();
 
       // Detailed feedback
@@ -177,21 +216,8 @@ export class CreateCommunityComponent implements OnInit {
         },
         error: (err) => {
           this.isSubmitting = false;
-          console.error('Submit error:', err);
           this.toastService.error('Failed to connect to server.');
         }
       });
-  }
-
-  // Helper to extract form errors for debugging
-  private getFormErrors() {
-    const errors: any = {};
-    Object.keys(this.form.controls).forEach(key => {
-      const controlErrors = this.form.get(key)?.errors;
-      if (controlErrors != null) {
-        errors[key] = controlErrors;
-      }
-    });
-    return errors;
   }
 }
